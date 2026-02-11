@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chef's Master Restaurant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Poppins', sans-serif; margin:0; padding:0; }
+
+    body { background: #fcfcfc; }
+
+    /* NAVBAR */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 10%;
+      background: #fff;
+      box-shadow: 0 2px 5px #ddd;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-wrap: wrap;
+    }
+    .nav-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .logo { height: 50px; }
+    nav a { text-decoration: none; font-weight: 600; color: #333; margin-right: 15px; }
+    nav input { padding: 8px 14px; border-radius: 20px; border: 1px solid #ccc; outline: none; }
+
+    /* HERO */
+    header { text-align: center; padding: 40px 20px; }
+    header h1 span { color: #ff6f61; }
+
+    /* TABLE NUMBER */
+    .table-number {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .table-number input {
+      width: 80px;
+      padding: 6px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    /* MENU GRID */
+    .menu-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 25px;
+      padding: 20px;
+    }
+    .item {
+      width: 230px;
+      background: white;
+      padding: 15px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 4px 12px #ddd;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .item:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .item img {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    /* BUTTONS */
+    button {
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: none;
+      background-color: #ff6f61;
+      color: white;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.85; }
+    .cart-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 14px 40px;
+      background: black;
+      color: white;
+      border-radius: 14px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* SEARCH NOTIFICATION */
+    #searchNotice {
+      text-align: center;
+      margin-top: 15px;
+      color: #ff6f61;
+      font-weight: 500;
+      display: none;
+    }
+
+    /* MOBILE */
+    @media (max-width: 600px) {
+      nav { flex-direction: column; gap: 10px; }
+      .menu-grid { gap: 15px; }
+      .item { width: 45%; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-left">
+      <img src="images/logooo.jpg" class="logo" alt="Logo">
+      <a href="#">Home</a>
+      <a href="#menu">Menu</a>
+      <a href="#about">About Us</a>
+    </div>
+    <input type="text" id="searchBar" placeholder="Search food...">
+  </nav>
+
+  <header>
+    <h1>Welcome to <span>Chef's Master</span></h1>
+    <p>Fresh Food For Your Fresh Life 🍽️</p>
+  </header>
+
+  <div class="table-number">
+    <label><b>Table No:</b></label>
+    <input type="number" id="tableNumber" value="1" min="1">
+  </div>
+
+  <div id="searchNotice">No items match your search!</div>
+
+  <!-- MENU GRID -->
+  <div class="menu-grid" id="menu">
+    <!-- Sample items -->
+    <div class="item">
+      <img src="images/Idli Sambar.jpg" alt="Idli Sambar">
+      <p>Idli Sambar (1set)<br>₹40</p>
+      <button onclick="addToCart('Idli Sambar', 40)">+ Add</button>
+    </div>
+    <div class="item">
+      <img src="images/vada.jpg" alt="Vada">
+      <p>Vada<br>₹15</p>
+      <button onclick="addToCart('Vada', 15)">+ Add</button>
+    </div>
+    <div class="item">
+      <img src="images/pongal.jpg" alt="Pongal">
+      <p>Pongal<br>₹50</p>
+      <button onclick="addToCart('Pongal', 50)">+ Add</button>
+    </div>
+    <div class="item">
+      <img src="images/Masala dosa.jpg" alt="Masala dosa">
+      <p>Masala dosa<br>₹70</p>
+      <button onclick="addToCart('Masala dosa', 70)">+ Add</button>
+    </div>
+    <div class="item">
+    <img src="images/Poori.jpg" alt="Poori">
+    <p>Poori(1Set)<br>₹40</p>
+    <button onclick="addToCart('Poori', 40)">+ Add</button>
+  </div>
+
+  <div class="item">
+    <img src="images/Idiyappam.jpg" alt="Idiyappam">
+    <p>Idiyappam(1set)<br>₹30</p>
+    <button onclick="addToCart('Idiyappam', 30)">+ Add</button>
+  </div>
+
+  <div class="item">
+    <img src="images/Uthappam.jpg" alt="Uthappam">
+    <p>Uthappam<br>₹30</p>
+    <button onclick="addToCart('Uthappam', 30)">+ Add</button>
+  </div>
+
+  <div class="item">
+    <img src="images/Ghee Upma.jpg" alt="Ghee Upma">
+    <p>Ghee Upma<br>₹35</p>
+    <button onclick="addToCart('Ghee Upma', 35)">+ Add</button>
+  </div>
+
+  <div class="item">
+    <img src="images/Meals.jpg" alt="Meals">
+    <p>Meals<br>₹120</p>
+    <button onclick="addToCart('Meals', 120)">+ Add</button>
+  </div>
+
+  <div class="item">
+    <img src="images/Tomato Rice.jpg" alt="Tomato Rice">
+    <p>Tomato Rice<br>₹60</p>
+    <button onclick="addToCart('Tomato Rice', 60)">+ Add</button>
+  </div>
+
+  <div class="item">
+    <img src="images/Veg Briyani.jpg" alt="Veg Briyani">
+    <p>Veg Briyani<br>₹80</p>
+    <button onclick="addToCart('Veg Briyani', 80)">+ Add</button>
+  </div>
+
+  <div class="item">
+    <img src="images/Chicken Briyani.jpg" alt="Chicken Briyani">
+    <p>Chicken Briyani<br>₹150</p>
+    <button onclick="addToCart('Chicken Briyani', 150)">+ Add</button>
+  </div>
+
+  <div class="item">
+    <img src="images/Mutton Briyani.jpg" alt="Mutton Briyani">
+    <p>Mutton Briyani<br>₹300</p>
+    <button onclick="addToCart('Mutton Briyani', 300)">+ Add</button>
+  </div>
+
+  <div class="item">
+    <img src="images/Prawn Briyani.jpg" alt="Prawn Briyani">
+    <p>Prawn Briyani<br>₹120</p>
+    <button onclick="addToCart('Prawn Briyani', 120)">+ Add</button>
+  </div>
+
+  <div class="item">
+    <img src="images/Mushroom Briyani.jpg" alt="Mushroom Briyani">
+    <p>Mushroom Briyani<br>₹100</p>
+    <button onclick="addToCart('Mushroom Briyani', 100)">+ Add</button>
+  </div>
+
+  <div class="item">
+    <img src="images/Chicken Rice.jpg" alt="Chicken Rice">
+    <p>Chicken Rice<br>₹110</p>
+    <button onclick="addToCart('Chicken Rice', 110)">+ Add</button>
+  </div>
+
+  <div class="item">
+    <img src="images/Egg Rice.jpg" alt="Egg Rice">
+    <p>Egg Rice<br>₹110</p>
+    <button onclick="addToCart('Egg Rice', 110)">+ Add</button>
+  </div>
+
+  <div class="item">
+    <img src="images/Veg Rice.jpg" alt="Veg Rice">
+    <p>Veg Rice<br>₹90</p>
+    <button onclick="addToCart('Veg Rice', 90)">+ Add</button>
+  </div>
+
+  <div class="item">
+    <img src="images/Mushroom Rice.jpg" alt="Mushroom Rice">
+    <p>Mushroom Rice<br>₹140</p>
+    <button onclick="addToCart('Mushroom Rice', 140)">+ Add</button>
+  </div>
+
+<div class="item">
+    <img src="images/Gobi Rice.jpg" alt="Gobi Rice">
+    <p>Gobi Rice<br>₹100</p>
+    <button onclick="addToCart('Gobi Rice', 100)">+ Add</button>
+  </div>
+
+  <div class="item">
+    <img src="images/Chicken 65.jpg" alt="Chicken 65">
+    <p>Chicken 65<br>₹50</p>
+    <button onclick="addToCart('Chicken 65', 50)">+ Add</button>
+  </div>
+
+  <div class="item">
+    <img src="images/Fish Fry.jpg" alt="Fish Fry">
+    <p>Fish Fry<br>₹60</p>
+    <button onclick="addToCart('Fish Fry', 60)">+ Add</button>
+  </div>
+
+  <div class="item">
+    <img src="images/Omelette.jpg" alt="Omelette">
+    <p>Omelette<br>₹20</p>
+    <button onclick="addToCart('Omelette', 20)">+ Add</button>
+  </div>
+  </div>
+
+  <button class="cart-btn" onclick="openCart()">View Cart & Place Order</button>
+
+  <script>
+    // ADD TO CART
+    function addToCart(name, price) {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      let item = cart.find(i => i.name === name);
+
+      if (item) item.quantity++;
+      else cart.push({ name, price, quantity: 1 });
+
+      localStorage.setItem("cart", JSON.stringify(cart));
+
+      // Temporary notification instead of alert
+      const notice = document.createElement("div");
+      notice.innerText = `${name} added to cart`;
+      notice.style.position = "fixed";
+      notice.style.bottom = "20px";
+      notice.style.left = "50%";
+      notice.style.transform = "translateX(-50%)";
+      notice.style.background = "#ff6f61";
+      notice.style.color = "#fff";
+      notice.style.padding = "8px 16px";
+      notice.style.borderRadius = "8px";
+      notice.style.zIndex = "1000";
+      document.body.appendChild(notice);
+      setTimeout(() => notice.remove(), 1500);
+    }
+
+    // OPEN CART
+    function openCart() {
+      const tableNo = document.getElementById("tableNumber").value;
+      if (!tableNo) { alert("Please enter table number"); return; }
+      localStorage.setItem("tableNumber", tableNo);
+      window.location.href = "cart.html";
+    }
+
+    // SEARCH FUNCTION
+    const searchBar = document.getElementById("searchBar");
+    const searchNotice = document.getElementById("searchNotice");
+
+    searchBar.addEventListener("keyup", function() {
+      const filter = this.value.toLowerCase();
+      const items = document.querySelectorAll(".item");
+      let visibleCount = 0;
+
+      items.forEach(item => {
+        if (item.innerText.toLowerCase().includes(filter)) {
+          item.style.display = "block";
+          visibleCount++;
+        } else {
+          item.style.display = "none";
+        }
+      });
+
+      searchNotice.style.display = visibleCount === 0 ? "block" : "none";
+    });
+  </script>
+</body>
+</html>
+

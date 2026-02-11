@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Order</title>
+<style>
+body { font-family: Arial; padding: 20px; }
+.order-card { border: 1px solid #ddd; padding: 20px; border-radius: 15px; max-width: 600px; margin: auto; }
+input { width: 50px; padding: 5px; }
+button { padding: 10px 20px; border:none; background:#ff6f61; color:white; border-radius: 10px; cursor:pointer; margin-top:10px; }
+button:hover { background:#222; }
+.table { width: 100%; border-collapse: collapse; margin-top: 20px;}
+.table th, .table td { border: 1px solid #ddd; padding: 10px; text-align:center;}
+</style>
+</head>
+<body>
+
+<h1>Confirm Your Order</h1>
+<div class="order-card" id="orderDetails"></div>
+
+<script>
+const orderDetailsDiv = document.getElementById("orderDetails");
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function renderCart() {
+    if(cart.length === 0){
+        orderDetailsDiv.innerHTML = "<p>No items in cart. Go back to menu.</p>";
+        return;
+    }
+
+    let html = `<table class="table">
+        <tr><th>Item</th><th>Price</th><th>Qty</th><th>Total</th></tr>`;
+    
+    cart.forEach((item, index)=>{
+        html += `<tr>
+            <td>${item.name}</td>
+            <td>₹${item.price}</td>
+            <td><input type="number" value="${item.quantity}" min="1" onchange="updateQty(${index}, this.value)"></td>
+            <td>₹${item.price * item.quantity}</td>
+        </tr>`;
+    });
+
+    const totalAmount = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
+    html += `<tr><td colspan="3"><b>Total Amount</b></td><td>₹${totalAmount}</td></tr></table>`;
+    html += `<button onclick="simulatePayment()">Pay & Place Order</button>`;
+    orderDetailsDiv.innerHTML = html;
+}
+
+function updateQty(index, qty){
+    cart[index].quantity = parseInt(qty);
+    localStorage.setItem("cart", JSON.stringify(cart));
+    renderCart();
+}
+
+function simulatePayment() {
+    const paymentSuccess = confirm("Click OK for Payment SUCCESS\nClick Cancel for FAILURE");
+    if(paymentSuccess){
+        sendOrderToServer();
+    } else {
+        alert("Payment Failed. Order not placed.");
+    }
+}
+
+function sendOrderToServer() {
+    const totalAmount = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
+    const orderData = {
+        tableNumber: 1,
+        orderType: "DINE_IN",
+        items: cart,
+        totalAmount: totalAmount,
+        paymentStatus: "PAID"
+    };
+
+    fetch("http://localhost:5000/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(orderData)
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert("Payment Successful! Order sent to kitchen.");
+        localStorage.removeItem("cart"); // clear cart
+        window.location.href = "index.html"; // back to menu
+    })
+    .catch(err => {
+        alert("Server offline. Payment recorded locally for demo.");
+    });
+}
+
+renderCart();
+</script>
+
+</body>
+</html>

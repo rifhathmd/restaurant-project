@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Kitchen Dashboard</title>
+<style>
+body {
+    font-family: Arial;
+    background: #f4f4f4;
+    padding: 20px;
+}
+.order {
+    background: white;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.order h3 {
+    margin: 0 0 10px;
+}
+button {
+    padding: 6px 12px;
+    cursor: pointer;
+    border: none;
+    border-radius: 5px;
+    margin-top: 10px;
+}
+.start-btn { background: black; color: white; }
+.finish-btn { background: green; color: white; }
+.completed { background: #d4edda; } /* green */
+.preparing { background: #fff3cd; } /* yellow */
+</style>
+</head>
+<body>
+
+<h1>🍳 Kitchen Dashboard</h1>
+<p>Live Orders (Auto Updating)</p>
+
+<div id="orders"></div>
+
+<script>
+async function loadOrders() {
+    const res = await fetch("http://localhost:5000/orders");
+    const orders = await res.json();
+
+    const div = document.getElementById("orders");
+    div.innerHTML = "";
+
+    // Filter: only PENDING or PREPARING
+    const pendingOrders = orders.filter(o => o.status === "PENDING" || o.status === "PREPARING");
+
+    if (pendingOrders.length === 0) {
+        div.innerHTML = "<h3>No pending or preparing orders</h3>";
+        return;
+    }
+
+    pendingOrders.forEach(o => {
+        let statusClass = "";
+        let actionBtn = "";
+
+        if (o.status === "PENDING") {
+            statusClass = "";
+            actionBtn = `<button class="start-btn" onclick="updateStatus('${o._id}','PREPARING')">Start Preparing</button>`;
+        } else if (o.status === "PREPARING") {
+            statusClass = "preparing";
+            actionBtn = `<button class="finish-btn" onclick="updateStatus('${o._id}','SERVED')">Mark as Served</button>`;
+        }
+
+        div.innerHTML += `
+        <div class="order ${statusClass}">
+            <h3>🍽 Table No: ${o.tableNumber}</h3>
+            <p><b>Items:</b></p>
+            <ul>
+                ${o.items.map(i => `<li>${i.name} × ${i.quantity}</li>`).join("")}
+            </ul>
+            <p><b>Status:</b> ${o.status}</p>
+            ${actionBtn}
+        </div>
+        `;
+    });
+}
+
+async function updateStatus(id, status) {
+    try {
+        const res = await fetch(`http://localhost:5000/orders/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status })
+        });
+        const data = await res.json();
+        console.log(data.message || data);
+        loadOrders(); // refresh orders
+    } catch(err) {
+        console.error("Error updating status:", err);
+        alert("Failed to update status!");
+    }
+}
+
+// Auto refresh every 3 seconds
+setInterval(loadOrders, 3000);
+loadOrders();
+</script>
+
+</body>
+</html>

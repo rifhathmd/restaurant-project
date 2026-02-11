@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Owner Login</title>
+<style>
+body {
+  font-family: Arial;
+  background: #f4f4f4;
+  display: flex;
+  height: 100vh;
+  justify-content: center;
+  align-items: center;
+}
+.box {
+  background: white;
+  padding: 30px;
+  width: 300px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+input, button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+}
+button {
+  background: black;
+  color: white;
+  border: none;
+}
+</style>
+</head>
+
+<body>
+<div class="box">
+  <h2>Owner Login</h2>
+  <input id="username" placeholder="Username">
+  <input id="password" type="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+</div>
+
+<script>
+function login() {
+  fetch("http://localhost:5000/owner/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      username: document.getElementById("username").value,
+      password: document.getElementById("password").value
+    })
+  })
+  .then(res => {
+    if (!res.ok) throw new Error("Invalid login");
+    return res.json();
+  })
+  .then(() => {
+    localStorage.setItem("ownerLoggedIn", "true");
+    window.location.href = "owner.html";
+  })
+  .catch(() => alert("Invalid username or password"));
+}
+</script>
+</body>
+</html>

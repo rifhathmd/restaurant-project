@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Owner Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.stats {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  width: 200px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.card h2 {
+  margin: 0;
+  color: #333;
+}
+
+.card p {
+  font-size: 20px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.orders {
+  max-width: 900px;
+  margin: auto;
+}
+
+.order {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.order h3 {
+  margin: 0 0 8px;
+}
+
+.badge {
+  padding: 4px 10px;
+  border-radius: 20px;
+  color: white;
+  font-size: 12px;
+}
+
+.PENDING { background: orange; }
+.PREPARING { background: #f0ad4e; }
+.SERVED { background: green; }
+.CANCELLED { background: red; }
+
+ul {
+  padding-left: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📊 Owner Dashboard</h1>
+<p style="text-align:center;">Live restaurant overview</p>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="card">
+    <h2>Total Orders</h2>
+    <p id="totalOrders">0</p>
+  </div>
+
+  <div class="card">
+    <h2>Total Sales</h2>
+    <p>₹<span id="totalSales">0</span></p>
+  </div>
+
+  <div class="card">
+    <h2>Preparing</h2>
+    <p id="preparingCount">0</p>
+  </div>
+
+  <div class="card">
+    <h2>Served</h2>
+    <p id="servedCount">0</p>
+  </div>
+</div>
+
+<!-- ORDERS -->
+<div class="orders" id="orders"></div>
+if (localStorage.getItem("ownerLoggedIn") !== "true") {
+  window.location.href = "owner-login.html";
+}
+<button onclick="logout()">Logout</button>
+
+<script>
+
+async function loadOwnerDashboard() {
+  const res = await fetch("http://localhost:5000/orders", {
+    cache: "no-store"
+  });
+  const orders = await res.json();
+
+  const container = document.getElementById("orders");
+  container.innerHTML = "";
+
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  const todaysOrders = orders.filter(o => {
+    const orderDate = new Date(o.createdAt);
+    orderDate.setHours(0,0,0,0);
+    return orderDate.getTime() === today.getTime();
+  });
+
+  if (todaysOrders.length === 0) {
+    container.innerHTML = "<h3>No orders yet for today</h3>";
+    return;
+  }
+
+  todaysOrders.forEach(o => {
+    container.innerHTML += `
+      <div style="background:#fff;padding:15px;margin-bottom:15px;border-radius:8px">
+        <h3>Table ${o.tableNumber}</h3>
+        <ul>
+          ${o.items.map(i => `<li>${i.name} × ${i.quantity}</li>`).join("")}
+        </ul>
+        <p><b>Status:</b> ${o.status}</p>
+        <p><b>Total:</b> ₹${o.totalAmount}</p>
+      </div>
+    `;
+  });
+}
+
+// Auto refresh every 5 seconds
+setInterval(loadOwnerDashboard, 5000);
+loadOwnerDashboard();
+
+async function loadOwnerDashboard() {
+  const res = await fetch("http://localhost:5000/orders");
+  const orders = await res.json();
+
+  document.getElementById("totalOrders").innerText = orders.length;
+
+  let totalSales = 0;
+  let preparing = 0;
+  let served = 0;
+
+  const container = document.getElementById("orders");
+  container.innerHTML = "";
+
+  orders.forEach(o => {
+    if (o.paymentStatus === "PAID") {
+      totalSales += o.totalAmount;
+    }
+
+    if (o.status === "PREPARING") preparing++;
+    if (o.status === "SERVED") served++;
+
+    container.innerHTML += `
+      <div class="order">
+        <h3>🍽 Table ${o.tableNumber}</h3>
+        <span class="badge ${o.status}">${o.status}</span>
+        <p><b>Amount:</b> ₹${o.totalAmount}</p>
+        <ul>
+          ${o.items.map(i => `<li>${i.name} × ${i.quantity}</li>`).join("")}
+        </ul>
+        <p><b>Payment:</b> ${o.paymentStatus}</p>
+      </div>
+    `;
+  });
+
+  document.getElementById("totalSales").innerText = totalSales;
+  document.getElementById("preparingCount").innerText = preparing;
+  document.getElementById("servedCount").innerText = served;
+}
+
+// Auto refresh every 5 sec
+setInterval(loadOwnerDashboard, 5000);
+loadOwnerDashboard();
+</script>
+
+</body>
+</html>
